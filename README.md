@@ -217,8 +217,13 @@ After editing a rules file, reload it with `docker compose restart waf` and run 
 > [!WARNING]
 > This lab is meant for learning and defensive testing, **on your own machines only**. The backend is intentionally vulnerable and must never be exposed to the internet. Do not run the test payloads against systems you do not own or have explicit permission to test.
 
-## 📜 License
+## 👤 Author
 
-To be defined.
+**Mohamed Anis Taktak**  
+Master Cybersecurity · Kubernetes Security · DevSecOps  
+GitHub: [Anis2tak](https://github.com/Anis2tak)
+
+
+
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=110&section=footer" width="100%" alt="">
