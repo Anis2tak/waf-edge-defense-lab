@@ -1,0 +1,48 @@
+# waf-edge-defense-lab
+#
+#   Client  -->  WAF (Nginx + ModSecurity + OWASP CRS)  -->  vulnerable backend
+#
+# Only the WAF is reachable from your machine, and only on localhost.
+# The backend publishes no port at all: it can be reached through the WAF only.
+#
+# Every ${NAME:-default} below can be overridden in a ".env" file placed next to
+# this file (copy ".env.example" to ".env"). Without a ".env", the defaults apply.
+
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    container_name: waf-edge
+    depends_on:
+      - backend
+    ports:
+      # Left number = port on YOUR machine (WAF_PORT). Right number = port inside
+      # the container: leave it at 8080, it is where the WAF listens.
+      - "127.0.0.1:${WAF_PORT:-8081}:8080"
+    environment:
+      BACKEND: "http://backend:5000"
+      PORT: "8080"
+      SERVER_NAME: "localhost"
+      # Strictness dials (see the README, "How the protection works")
+      PARANOIA: "${WAF_PARANOIA:-1}"
+      ANOMALY_INBOUND: "${WAF_ANOMALY_INBOUND:-5}"
+      ANOMALY_OUTBOUND: "${WAF_ANOMALY_OUTBOUND:-4}"
+      # "On" blocks attacks, "DetectionOnly" only logs them
+      MODSEC_RULE_ENGINE: "${WAF_RULE_ENGINE:-On}"
+    volumes:
+      # Exclusions that must be loaded BEFORE the CRS rules (false-positive fixes)
+      - ./modsecurity/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+      # Lab-specific SQLi / XSS rules, loaded just before the CRS blocking decision
+      - ./modsecurity/rules/REQUEST-948-CUSTOM-SQLI-XSS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-948-CUSTOM-SQLI-XSS.conf:ro
+    networks:
+      - edge
+
+  backend:
+    build: ./app
+    container_name: lab-backend
+    expose:
+      - "5000"
+    networks:
+      - edge
+
+networks:
+  edge:
