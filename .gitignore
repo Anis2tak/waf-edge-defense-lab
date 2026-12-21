@@ -1,0 +1,15 @@
+# Local settings (copy of .env.example)
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs and editor files
+*.log
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store

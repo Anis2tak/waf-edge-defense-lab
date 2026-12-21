@@ -1,0 +1,9 @@
+# Keep Linux-side files in LF line endings, even when Git runs on Windows.
+# A CRLF at the end of a "\" line continuation would break the ModSecurity rules,
+# and a CRLF in a shell script makes Bash fail with "\r: command not found".
+* text=auto
+*.sh text eol=lf
+*.conf text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf
